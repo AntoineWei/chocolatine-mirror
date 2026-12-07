@@ -2,13 +2,15 @@ name: Github actions mirroring
 run-name: ${{github.actor}} is testing Github actions
 on: [push]
 jobs:
-  Explore-Github-actions:
+  mirror:
+    if: github.repository == 'AntoineWei/chocolatine-source'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-            fetch-depth: 0
-            
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+          fetch-depth: 0
+
       - name: Mirror
         uses: yesolutions/mirror-action@master
         with:
