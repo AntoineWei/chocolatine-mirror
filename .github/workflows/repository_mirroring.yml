@@ -1,0 +1,15 @@
+name: Github actions mirroring
+run-name: ${{github.actor}} is testing Github actions
+on: [push]
+jobs:
+  Explore-Github-actions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+            fetch-depth: 0
+      - uses: yesolutions/mirror-action@master
+        with:
+            REMOTE: 'git@github.com:AntoineWei/chocolatine-mirror.git'
+            GIT_SSH_PRIVATE_KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+            GIT_SSH_KNOWN_HOSTS: ${{ secrets.GIT_SSH_KNOWN_HOSTS }}

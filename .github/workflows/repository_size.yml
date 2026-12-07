@@ -10,6 +10,6 @@ jobs:
 
       - name: Display current branch
         run: 'echo "Current Branch: ${{ github.ref_name }}"'
-        
+          
       - name: Display repository size
         run: du -skh --exclude=".git"
