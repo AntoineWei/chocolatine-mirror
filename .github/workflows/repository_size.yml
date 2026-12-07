@@ -1,9 +1,6 @@
 name: Github actions repository size
 run-name: ${{ github.actor }} is testing Github actions
-on:
-  push:
-    branches:
-      - main
+on: [push]
 jobs:
   Explore-Github-actions:
     runs-on: ubuntu-latest
@@ -12,7 +9,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Display current branch
-        run: echo "Current Branch: ${{ github.ref_name }}"
-
+        run: 'echo "Current Branch: ${{ github.ref_name }}"'
+        
       - name: Display repository size
         run: du -skh --exclude=".git"
