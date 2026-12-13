@@ -1,8 +1,0 @@
-name: Github actions date
-run-name: ${{github.actor}} is testing Github actions
-on: [push]
-jobs:
-  Explore-Github-actions:
-    runs-on: ubuntu-latest
-    steps:
-      - run: date

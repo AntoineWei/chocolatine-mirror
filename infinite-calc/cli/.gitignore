@@ -1,0 +1,4 @@
+infinite_calc
+unit_tests
+*.gcda
+*.gcno

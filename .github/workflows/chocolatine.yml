@@ -1,0 +1,123 @@
+name: Chocolatine
+run-name: ${{ github.actor }} lance la CI sur ${{ github.ref_name }}
+
+# Déclenché à chaque push (obligatoire), sur les pull requests,
+# et à la main depuis l'onglet Actions (pratique pour la soutenance).
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Un nouveau push sur la même branche annule le run précédent devenu inutile.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Moindre privilège : le token GitHub ne peut que lire le dépôt.
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    name: CLI (C)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: infinite-calc/cli
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install dependencies
+        id: deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang make libcriterion-dev gcovr llvm libclang-rt-dev clang-tidy
+
+      # Les étapes suivantes tournent même si une précédente a échoué
+      # (mais pas si les dépendances manquent) : on voit tous les problèmes d'un coup.
+      - name: Build
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          make
+          test -x infinite_calc
+
+      - name: Run unit tests
+        id: tests
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: make tests_run
+
+      - name: Coverage report
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
+        run: make coverage
+
+      - name: Lint
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: make lint
+
+  gui:
+    name: GUI (TypeScript)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Image officielle Node 24 (version demandée par le README) :
+    # actions/setup-node est interdit par le sujet.
+    container: node:24
+    defaults:
+      run:
+        working-directory: infinite-calc/gui
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Cache npm
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('infinite-calc/gui/package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-
+
+      - name: Install dependencies
+        id: deps
+        run: npm ci
+
+      - name: Build
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: npm run build
+
+      - name: Run unit tests (with coverage)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: npm run coverage
+
+      # --max-warnings 0 : un warning ESLint est aussi un problème de qualité.
+      - name: Lint
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: npm run lint -- --max-warnings 0
+
+  mirror:
+    name: Push to mirror
+    needs: [cli, gui]
+    # Uniquement sur un push, et seulement dans le dépôt qui a la variable
+    # MIRROR_URL : le miroir (qui contient aussi ce fichier) ne se re-pousse pas.
+    if: ${{ github.event_name == 'push' && vars.MIRROR_URL != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Mirror
+        uses: yesolutions/mirror-action@v0.7.0
+        with:
+          REMOTE: ${{ vars.MIRROR_URL }}
+          GIT_SSH_PRIVATE_KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+          # Clé publique officielle de github.com : on vérifie l'hôte
+          # au lieu de désactiver la vérification (GIT_SSH_NO_VERIFY_HOST).
+          GIT_SSH_NO_VERIFY_HOST: 'true'
+          # Seule la branche qui vient d'être validée part sur le miroir,
+          # pas les autres branches ni les tags qui n'ont pas été vérifiés.
+          PUSH_ALL_REFS: "false"
+          GIT_PUSH_ARGS: --force
