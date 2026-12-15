@@ -15,7 +15,7 @@ describe('evaluate', () => {
   it('rejects missing parentheses', () => expect(() => evaluate('(1 + 2')).toThrow('Unexpected end'));
   it('rejects division by zero', () => expect(() => evaluate('1 / (2 - 2)')).toThrow('Division by zero'));
   it('raises powers right to left', () => expect(evaluate('2 ^ 3 ^ 2')).toBe('512'));
-  it('raises powers before unary minus', () => expect(evaluate('-2 ^ 2')).toBe('4'));
+  it('raises powers before unary minus', () => expect(evaluate('-2 ^ 2')).toBe('-4'));
   it('raises powers before multiplying', () => expect(evaluate('2 * 3 ^ 2')).toBe('18'));
   it('computes modulo left to right', () => expect(evaluate('10 % 4 * 3')).toBe('6'));
 });

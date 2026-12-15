@@ -1,21 +1,21 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { add } from './bignum';
-import { evalute } from './evaluate';
+import { evaluate } from './evaluate';
 
 export default function App() {
   const [expression, setExpression] = useState('');
-  const [result, setResult] = useState<string>(0);
+  const [result, setResult] = useState<string>('');
   const [error, setError] = useState('');
 
   useEffect(() => {
-    document.title = result == '' ? 'Infinite Calc' : `${expression} = ${result.slice(0, 20)}`;
-  }, [result]);
+    document.title = result === '' ? 'Infinite Calc' : `${expression} = ${result.slice(0, 20)}`;
+  }, [expression, result]);
 
   function run(compute: () => string) {
     try {
       setResult(compute());
       setError('');
-    } catch (err: any) {
+    } catch (err: unknown) {
       setResult('');
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -23,7 +23,7 @@ export default function App() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    run(() => evalute(expression));
+    run(() => evaluate(expression));
   }
 
   return (
@@ -35,7 +35,7 @@ export default function App() {
           <input value={expression} onChange={(e) => setExpression(e.target.value)} placeholder="(2 + 3) * 4" />
         </label>
         <button type="submit">=</button>
-        <button type="button" onClick={() => run(() => add(result || '0', 1))}>
+        <button type="button" onClick={() => run(() => add(result || '0', '1'))}>
           Result + 1
         </button>
       </form>
