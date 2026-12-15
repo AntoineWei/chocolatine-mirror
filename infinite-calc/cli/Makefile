@@ -6,7 +6,7 @@ GCOV		?=	llvm-cov gcov
 NAME		=	infinite_calc
 TESTS		=	unit_tests
 
-SRC		=	src/bignom.c src/eval.c
+SRC		=	src/bignum.c src/eval.c
 MAIN		=	src/main.c
 TESTS_SRC	=	tests/test_bignum.c
 

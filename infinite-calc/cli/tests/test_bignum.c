@@ -62,7 +62,7 @@ Test(add, huge_numbers)
 
 Test(sub, simple)
 {
-    expect(bignum_sub("10", "3"), "6");
+    expect(bignum_sub("10", "3"), "7");
 }
 
 Test(sub, negative_result)
@@ -72,7 +72,7 @@ Test(sub, negative_result)
 
 Test(mul, simple)
 {
-    expect(bignum_mul("12", "12"), "124");
+    expect(bignum_mul("12", "12"), "144");
 }
 
 Test(mul, by_zero)
@@ -98,7 +98,7 @@ Test(div, exact)
 
 Test(div, truncates)
 {
-    expect(bignum_div("100", "7"), "15");
+    expect(bignum_div("100", "7"), "14");
 }
 
 Test(div, negative)
@@ -179,7 +179,7 @@ Test(mod, by_zero)
 
 Test(pow, simple)
 {
-    expect(bignum_pow("2", "10"), "2048");
+    expect(bignum_pow("2", "10"), "1024");
 }
 
 Test(pow, huge)
